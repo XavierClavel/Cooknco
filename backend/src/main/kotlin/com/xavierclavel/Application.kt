@@ -22,6 +22,7 @@ import com.xavierclavel.controllers.OAuthMetadataController
 import com.xavierclavel.controllers.NotificationController
 import com.xavierclavel.controllers.RecipeNotesController
 import com.xavierclavel.controllers.MealPlanController
+import com.xavierclavel.controllers.WrappedController
 import com.xavierclavel.controllers.ReportController
 import com.xavierclavel.controllers.UnitController
 import com.xavierclavel.controllers.UserController
@@ -147,6 +148,7 @@ fun Application.serveRoutes() = routing {
         serve(FollowController)
         serve(RecipeNotesController)
         serve(MealPlanController)
+        serve(WrappedController)
     }
     serve(IngredientController)
     serve(UnitController)

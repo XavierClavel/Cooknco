@@ -40,6 +40,7 @@ import com.xavierclavel.services.PdfTemplateService
 import com.xavierclavel.services.RecipeIngredientService
 import com.xavierclavel.services.RecipeNotesService
 import com.xavierclavel.services.MealPlanService
+import com.xavierclavel.services.WrappedService
 import com.xavierclavel.services.RecipeService
 import com.xavierclavel.services.BackupService
 import com.xavierclavel.services.RecipeStepService
@@ -75,6 +76,7 @@ val appModules = module {
     single { FollowService() }
     single { RecipeNotesService() }
     single { MealPlanService() }
+    single { WrappedService() }
     single { ModerationService() }
     single { AdminService() }
     single { StorageService() }

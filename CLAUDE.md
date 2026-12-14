@@ -987,6 +987,26 @@ value exactly as published; reading them is `CiqualService.parseValue`'s job, wh
 `CiqualServiceTest` reads every row. A new edition is: download the XML, run the task with the
 new year, delete the old file, bump `CiqualService.EDITION`.
 
+## Wrapped is built from what the database already dates
+
+Cooknco Wrapped (`GET /api/v1/wrapped`, `WrappedService`, `docs/wrapped-plan.md`) is one
+account's year as a deck of cards: recipes written, likes, follows, cookbook saves, and what the
+meal plan says was cooked. Free for everyone, open from `Configuration.Wrapped.opensOn` (1 Dec) to
+`closesOn` of the next year (31 Jan); an ADMIN sees the current year's whenever.
+
+- **A card below its threshold is left out**, its section null, never shown with a zero. The
+  clients build the deck from whichever sections are there.
+- **Counts stand, names are the reader's.** A like on a recipe since hidden still happened and is
+  counted; but a card names only a recipe the reader can open (`findReadable`, the meal plan's
+  rule), a cook whose profile they can open, and a cookbook they still belong to.
+- **Only the caller's own year.** No route takes a user id. What leaves the product is the share
+  card (`/wrapped/card.png`), printed by Gotenberg's screenshot route through
+  `PdfRenderer.screenshot`, behind the same concurrency bound as the PDFs — the one place Wrapped
+  writes words server-side (`WrappedCard`).
+- **The meal plan is younger than the year** (October 2026), so the cooked card states the date
+  it counts from, and the clients say "since", never "this year". Nothing records a cook outside
+  the plan yet — that is the 2027 work in the plan.
+
 ## Build and test
 
 Use `sh ./gradlew` (the wrapper lacks the exec bit in worktrees) with JDK 23 — Gradle 8.10.2

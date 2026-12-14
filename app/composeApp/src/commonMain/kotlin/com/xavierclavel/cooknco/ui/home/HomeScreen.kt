@@ -53,6 +53,9 @@ import androidx.compose.ui.unit.sp
 import com.xavierclavel.cooknco.network.dto.RecipeOverview
 import com.xavierclavel.cooknco.network.dto.RecipeOwner
 import com.xavierclavel.cooknco.network.dto.UserInfo
+import com.xavierclavel.cooknco.network.dto.WrappedInfo
+import com.xavierclavel.cooknco.ui.theme.CookncoOrangeDark
+import androidx.compose.ui.graphics.Brush
 import com.xavierclavel.cooknco.ui.components.CookingEmptyScreen
 import com.xavierclavel.cooknco.ui.components.LikeCount
 import com.xavierclavel.cooknco.ui.components.RecipeImage
@@ -89,6 +92,12 @@ fun HomeScreen(
     onExploreClick: () -> Unit = {},
     /** Its other one: the cook's own recipes are in the feed too. */
     onCreateRecipeClick: () -> Unit = {},
+    /**
+     * The open Cooknco Wrapped edition, when there is one with something in it — null hides the
+     * card entirely, outside the window and for a year with nothing to tell.
+     */
+    wrapped: WrappedInfo? = null,
+    onWrappedClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -117,6 +126,7 @@ fun HomeScreen(
 
     Column(modifier = modifier.fillMaxSize().background(CookncoGreen)) {
         HomeHeader(user = user, onAvatarClick = onProfileClick)
+        if (wrapped != null) WrappedEntryCard(year = wrapped.year, onClick = onWrappedClick)
 
         // Around the feed and not the header: the greeting is not part of what a pull
         // reloads, and dragging it down with the rows would say that it was.
@@ -497,6 +507,36 @@ fun HomeScreenEmptyPreview() {
         Column(modifier = Modifier.fillMaxSize().background(CookncoGreen)) {
             HomeHeader(user = previewUser, onAvatarClick = {})
             FeedEmptyState(onExploreClick = {}, onCreateRecipeClick = {})
+        }
+    }
+}
+
+/**
+ * The way into Cooknco Wrapped: a bold card above the feed while an edition is open.
+ *
+ * Above the pull-to-refresh rather than inside the grid, so it stays put while the feed is
+ * scrolled and is never mistaken for a recipe.
+ */
+@Composable
+private fun WrappedEntryCard(year: Int, onClick: () -> Unit) {
+    val s = strings()
+    StickerCard(
+        modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 4.dp, bottom = 12.dp),
+        fillColor = CookncoOrange,
+        onClick = onClick,
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(Brush.horizontalGradient(listOf(CookncoOrange, CookncoOrangeDark)))
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+        ) {
+            Column {
+                Text(s.wrappedBannerTitle(year), color = CookncoWhite, fontWeight = FontWeight.Black, fontSize = 20.sp)
+                Spacer(Modifier.height(2.dp))
+                Text(s.wrappedBannerSubtitle, color = CookncoWhite.copy(alpha = 0.92f), fontSize = 13.sp)
+            }
         }
     }
 }

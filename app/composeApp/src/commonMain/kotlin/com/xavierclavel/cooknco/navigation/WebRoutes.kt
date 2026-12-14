@@ -132,6 +132,11 @@ object WebRoutes {
         // that a tap lands on a route rather than on a screen this file does not know
         // about. Nothing shares it, which is why it is not a Shareable.
         if (trimmed == "/recipe/cook") return parameters["id"]?.let { "recipe/$it/cook" }
+        // Cooknco Wrapped, which the backoffice's announcement links to. Like the cook timer's,
+        // not a Shareable: nobody shares a `/wrapped` link — it is the caller's own year and
+        // reads nothing from the address — so the manifest and the association file do not
+        // claim it, and it is only ever reached from a notification.
+        if (trimmed == "/wrapped") return "wrapped"
         val shareable = Shareable.entries.firstOrNull { it.path == trimmed } ?: return null
         return shareable.idIn(parameters)?.let { shareable.routeFor(it) }
     }

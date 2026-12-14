@@ -1,5 +1,6 @@
 package com.xavierclavel.cooknco.ui.main
 
+import com.xavierclavel.cooknco.ui.wrapped.WrappedViewModel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -33,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -101,6 +103,8 @@ fun MainScreen(
     onNavigateToSettings: () -> Unit = {},
     onNavigateToFollowers: () -> Unit = {},
     onNavigateToFollowing: () -> Unit = {},
+    /** Cooknco Wrapped, from the feed's card. */
+    onNavigateToWrapped: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val homeViewModel: HomeViewModel = viewModel(factory = HomeViewModel.factory(user.id))
@@ -108,6 +112,10 @@ fun MainScreen(
     val cookbooksViewModel: CookbooksViewModel = viewModel(factory = CookbooksViewModel.factory(user.id))
     val profileViewModel: UserProfileViewModel = viewModel(factory = UserProfileViewModel.factory(user.id, user.id))
     val mealPlanViewModel: MealPlanViewModel = viewModel(factory = MealPlanViewModel.factory(user.id))
+    // Asked once per session, for the feed's entry card only: the story screen is a route of
+    // its own with a view model of its own, so this one is never paged through.
+    val wrappedViewModel: WrappedViewModel = viewModel(key = "wrapped_entry", factory = WrappedViewModel.factory())
+    val wrappedState by wrappedViewModel.uiState.collectAsState()
 
     var selectedTab by rememberSaveable { mutableStateOf(MainTab.FEED) }
 
@@ -150,6 +158,8 @@ fun MainScreen(
                 // them leads to a cook to follow.
                 onExploreClick = { selectedTab = MainTab.SEARCH },
                 onCreateRecipeClick = { onNavigateToEditRecipe(null) },
+                wrapped = wrappedState.available,
+                onWrappedClick = onNavigateToWrapped,
                 modifier = Modifier.padding(innerPadding),
             )
             MainTab.SEARCH -> RecipesScreen(

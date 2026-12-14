@@ -21,6 +21,7 @@ import com.xavierclavel.cooknco.data.ReportRepository
 import com.xavierclavel.cooknco.data.TokenDataStore
 import com.xavierclavel.cooknco.data.UnitRepository
 import com.xavierclavel.cooknco.data.UserRepository
+import com.xavierclavel.cooknco.data.WrappedRepository
 import com.xavierclavel.cooknco.network.ApiClient
 import com.xavierclavel.cooknco.network.AppVersionApi
 import com.xavierclavel.cooknco.network.AuthApi
@@ -31,6 +32,7 @@ import com.xavierclavel.cooknco.network.NotificationApi
 import com.xavierclavel.cooknco.network.RecipeApi
 import com.xavierclavel.cooknco.network.ReportApi
 import com.xavierclavel.cooknco.network.UserApi
+import com.xavierclavel.cooknco.network.WrappedApi
 import com.xavierclavel.cooknco.platform.offlineRoot
 
 /**
@@ -101,6 +103,7 @@ object AppGraph {
     private val reportApi by lazy { ReportApi(ApiClient.httpClient) }
     private val exportApi by lazy { ExportApi(ApiClient.httpClient) }
     private val mealPlanApi by lazy { MealPlanApi(ApiClient.httpClient) }
+    private val wrappedApi by lazy { WrappedApi(ApiClient.httpClient) }
 
     val recipeApi by lazy { RecipeApi(ApiClient.httpClient) }
 
@@ -117,6 +120,7 @@ object AppGraph {
     val recipeRepository by lazy { RecipeRepository(recipeApi, tokenDataStore, offlineStore) }
     val cookbookRepository by lazy { CookbookRepository(cookbookApi, tokenDataStore, offlineStore) }
     val mealPlanRepository by lazy { MealPlanRepository(mealPlanApi, tokenDataStore) }
+    val wrappedRepository by lazy { WrappedRepository(wrappedApi, tokenDataStore) }
 
     /**
      * Keeps the offline copy up to date. Asked at launch, at sign-in and on a pull to refresh;
