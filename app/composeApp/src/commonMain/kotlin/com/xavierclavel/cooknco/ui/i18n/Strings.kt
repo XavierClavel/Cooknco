@@ -651,6 +651,57 @@ interface Strings {
     val mealPlanLockedMessage: String
     val mealPlanPremiumBadge: String
 
+    // ── Cooknco Wrapped, the year in review ───────────────────────────────────
+    /** The feed's card that opens it. */
+    fun wrappedBannerTitle(year: Int): String
+    val wrappedBannerSubtitle: String
+    fun wrappedIntroTitle(year: Int): String
+    fun wrappedIntroSubtitle(username: String): String
+    val wrappedTapHint: String
+    val wrappedRecipesLabel: String
+    fun wrappedRecipesCount(count: Int): String
+    fun wrappedFirstRecipe(title: String): String
+    val wrappedPersonaLabel: String
+    /** `shared.enums.WrappedPersona` by name; an unknown one reads as the generic persona. */
+    fun wrappedPersonaName(persona: String): String
+    fun wrappedPersonaDescription(persona: String): String
+    val wrappedIngredientsLabel: String
+    fun wrappedTimesUsed(count: Int): String
+    val wrappedFavouriteLabel: String
+    fun wrappedLikesThisYear(count: Int): String
+    val wrappedCommunityLabel: String
+    val wrappedLikesReceived: String
+    val wrappedNewFollowers: String
+    val wrappedSavesByOthers: String
+    val wrappedFavouriteCookLabel: String
+    fun wrappedInteractions(count: Int): String
+    val wrappedCookedLabel: String
+    /** The meal plan is younger than the year, so the card says since when, never "this year". */
+    fun wrappedSince(date: LocalDate): String
+    val wrappedDishesCooked: String
+    val wrappedServingsFed: String
+    val wrappedMealsOut: String
+    fun wrappedStreak(days: Int): String
+    fun wrappedMostCooked(title: String, times: Int): String
+    val wrappedCookedLockedTitle: String
+    val wrappedCookedLockedMessage: String
+    val wrappedStoveLabel: String
+    /** [minutes] at the stove, as the big figure: "37 h", or minutes under an hour. */
+    fun wrappedStoveTime(minutes: Int): String
+    val wrappedStoveCaption: String
+    val wrappedCookbooksLabel: String
+    val wrappedRecipesSaved: String
+    val wrappedCookbooksJoined: String
+    fun wrappedTopCookbook(title: String, saves: Int): String
+    fun wrappedSummaryTitle(year: Int): String
+    val wrappedShare: String
+    val wrappedShareFailed: String
+    val wrappedEmptyTitle: String
+    val wrappedEmptyMessage: String
+    val wrappedLoadFailed: String
+    /** One letter per month, under the recipe card's bars. */
+    fun monthInitial(month: Month): String
+
     // ── The cook timer, as Android's notification settings list it ────────────
     val timerChannelName: String
     val timerChannelDescription: String

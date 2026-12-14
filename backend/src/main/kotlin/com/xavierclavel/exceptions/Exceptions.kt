@@ -75,6 +75,8 @@ enum class NotFoundCause(val key: String) {
     // Also what another account's entry answers: a plan is private, so whether an id exists
     // in somebody else's is not the caller's to learn.
     MEAL_PLAN_ENTRY_NOT_FOUND("meal_plan_entry_not_found"),
+    // No Wrapped is open today: the edition is served from its opening day to the end of January.
+    WRAPPED_NOT_OPEN("wrapped_not_open"),
 }
 
 enum class ServiceUnavailableCause(val key: String) {

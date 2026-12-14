@@ -42,6 +42,20 @@ interface PdfRenderer {
         assets: Map<String, ByteArray> = emptyMap(),
         footer: String? = null,
     ): ByteArray
+
+    /**
+     * The same document as a PNG of [width] by [height] CSS pixels, instead of a PDF — what
+     * the Cooknco Wrapped share card is. Same Chromium, same no-network rules, same bound on
+     * how many are in flight: a print and a picture are the same browser tab on the other side.
+     *
+     * @throws ServiceUnavailableException when no picture could be produced
+     */
+    suspend fun screenshot(
+        html: String,
+        assets: Map<String, ByteArray> = emptyMap(),
+        width: Int,
+        height: Int,
+    ): ByteArray
 }
 
 /**
@@ -82,6 +96,7 @@ class GotenbergPdfRenderer(
         /** The name Gotenberg reads a page footer from. `header.html` is its opposite. */
         private const val FOOTER = "footer.html"
         private const val ROUTE = "forms/chromium/convert/html"
+        private const val SCREENSHOT_ROUTE = "forms/chromium/screenshot/html"
     }
 
     /**
@@ -98,9 +113,28 @@ class GotenbergPdfRenderer(
         html: String,
         assets: Map<String, ByteArray>,
         footer: String?,
-    ): ByteArray {
-        val url = "${baseUrl.trimEnd('/')}/$ROUTE"
+    ): ByteArray = withSlot {
+        print("${baseUrl.trimEnd('/')}/$ROUTE", html, assets) {
+            footer?.let { appendFile(FOOTER, it.toByteArray()) }
+        }
+    }
 
+    override suspend fun screenshot(
+        html: String,
+        assets: Map<String, ByteArray>,
+        width: Int,
+        height: Int,
+    ): ByteArray = withSlot {
+        print("${baseUrl.trimEnd('/')}/$SCREENSHOT_ROUTE", html, assets) {
+            append("width", width.toString())
+            append("height", height.toString())
+            // The viewport exactly, not the whole scrollable page
+            append("clip", "true")
+            append("format", "png")
+        }
+    }
+
+    private suspend fun <T> withSlot(block: suspend () -> T): T {
         // `acquire` releases its permit if the wait is cancelled, so a timeout leaks nothing.
         withTimeoutOrNull(queueMillis) { slots.acquire() }
             ?: run {
@@ -109,7 +143,7 @@ class GotenbergPdfRenderer(
             }
 
         try {
-            return print(url, html, assets, footer)
+            return block()
         } finally {
             slots.release()
         }
@@ -119,13 +153,13 @@ class GotenbergPdfRenderer(
         url: String,
         html: String,
         assets: Map<String, ByteArray>,
-        footer: String?,
+        fields: FormBuilder.() -> Unit,
     ): ByteArray {
         val response = try {
             client.post(url) {
                 setBody(MultiPartFormDataContent(formData {
                     appendFile(INDEX, html.toByteArray())
-                    footer?.let { appendFile(FOOTER, it.toByteArray()) }
+                    fields()
                     assets.forEach { (name, bytes) -> appendFile(name, bytes) }
                 }))
             }

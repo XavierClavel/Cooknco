@@ -8,6 +8,7 @@ object URL {
     const val RECIPE_URL = "api/v1/recipe"
     const val RECIPE_NOTES_URL = "api/v1/recipe-notes"
     const val MEAL_PLAN_URL = "api/v1/meal-plan"
+    const val WRAPPED_URL = "api/v1/wrapped"
     const val LIKE_URL = "api/v1/like"
     const val DASHBOARD_URL = "api/v1/dashboard"
     const val COOKBOOK_URL = "api/v1/cookbook"

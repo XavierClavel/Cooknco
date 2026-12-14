@@ -53,6 +53,8 @@ import com.xavierclavel.cooknco.ui.recipe.RecipesScreen
 import com.xavierclavel.cooknco.ui.recipe.RecipesViewModel
 import com.xavierclavel.cooknco.ui.recipe.RecipeViewModel
 import com.xavierclavel.cooknco.ui.splash.SplashScreen
+import com.xavierclavel.cooknco.ui.wrapped.WrappedScreen
+import com.xavierclavel.cooknco.ui.wrapped.WrappedViewModel
 
 private object Routes {
     const val SPLASH = "splash"
@@ -76,6 +78,8 @@ private object Routes {
     const val PASSWORD = "settings/password"
     const val MCP_CLIENTS = "settings/mcp-clients"
     const val INGREDIENT = "ingredient/{ingredientId}"
+    /** Cooknco Wrapped. Also what [WebRoutes] maps `/wrapped` to, for the announcement that opens it. */
+    const val WRAPPED = "wrapped"
 }
 
 @Composable
@@ -173,6 +177,16 @@ fun AppNavigation(viewModel: AuthViewModel, modifier: Modifier = Modifier) {
                         navController.navigate(Routes.COOKBOOK_CREATE)
                     }
                 },
+                onNavigateToWrapped = { navController.navigate(Routes.WRAPPED) },
+            )
+        }
+
+        composable(Routes.WRAPPED) {
+            val wrappedViewModel: WrappedViewModel = viewModel(factory = WrappedViewModel.factory())
+            WrappedScreen(
+                viewModel = wrappedViewModel,
+                onClose = { navController.popBackStack() },
+                onRecipeClick = { navController.navigate("recipe/$it") },
             )
         }
 

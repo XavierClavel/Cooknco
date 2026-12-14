@@ -11,6 +11,25 @@
         {{$t("welcome_subtext")}}
       </v-card-text>
 
+      <!-- Cooknco Wrapped, while an edition is open and there is something in it -->
+      <v-card
+        v-if="showWrappedBanner"
+        class="wrapped-banner mb-8 mx-n4 mx-sm-0"
+        variant="flat"
+        @click="toWrapped"
+      >
+        <v-card-item>
+          <template v-slot:prepend>
+            <span class="text-h3 mr-2">🎁</span>
+          </template>
+          <v-card-title class="font-weight-bold text-white text-wrap">{{ $t('wrapped_banner_title', { year: wrappedYear }) }}</v-card-title>
+          <v-card-subtitle class="text-white text-wrap" style="opacity: 0.9">{{ $t('wrapped_banner_text') }}</v-card-subtitle>
+          <template v-slot:append>
+            <v-btn icon="mdi-close" variant="text" color="white" :aria-label="$t('wrapped_close')" @click.stop="dismissWrapped" />
+          </template>
+        </v-card-item>
+      </v-card>
+
       <v-infinite-scroll
         @load="loadMore"
         :disabled="isLoading || allRecipesLoaded"
@@ -68,6 +87,8 @@ import {useAuthStore} from "@/stores/auth";
 import {useI18n} from "vue-i18n";
 import { useDisplay } from 'vuetify';
 import {getLocale} from "@/scripts/localization";
+import {getWrapped, isWrappedEmpty} from "@/scripts/wrapped";
+import {useRouter} from "vue-router";
 
 const recipes = ref([])
 const timelineRecipes = ref()
@@ -161,4 +182,42 @@ const updateGrid = async() => {
 
 updateGrid()
 
+/*
+ * Cooknco Wrapped. The banner shows only while the backend serves an edition (it answers 404
+ * outside the window) and the edition has a card in it; dismissing it is remembered per year,
+ * in this browser only — a convenience, so a storage that throws just shows it again.
+ */
+const router = useRouter()
+const wrappedYear = ref<number | null>(null)
+const showWrappedBanner = ref(false)
+
+const wrappedDismissKey = (year: number) => `wrapped-banner-dismissed-${year}`
+
+const toWrapped = () => router.push('/wrapped')
+
+function dismissWrapped() {
+  showWrappedBanner.value = false
+  try {
+    if (wrappedYear.value) localStorage.setItem(wrappedDismissKey(wrappedYear.value), '1')
+  } catch (_) { /* nothing to remember it in */ }
+}
+
+getWrapped().then((wrapped) => {
+  if (!wrapped || isWrappedEmpty(wrapped)) return
+  wrappedYear.value = wrapped.year
+  let dismissed = false
+  try {
+    dismissed = localStorage.getItem(wrappedDismissKey(wrapped.year)) === '1'
+  } catch (_) { /* treated as not dismissed */ }
+  showWrappedBanner.value = !dismissed
+}).catch((error) => console.error(error))
+
 </script>
+
+<style scoped>
+.wrapped-banner {
+  background: linear-gradient(120deg, #4f4193 0%, #a23b72 55%, #f18f01 100%) !important;
+  border: 3px solid #0d1821 !important;
+  cursor: pointer;
+}
+</style>

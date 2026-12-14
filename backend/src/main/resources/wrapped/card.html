@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!--
+  The Cooknco Wrapped share card: 1080x1920, a phone story's proportion, printed to PNG by the
+  same Chromium that prints the PDF exports (WrappedCard, PdfRenderer.screenshot).
+
+  It can fetch nothing — the font is posted beside it and referenced by name — and every value
+  goes through the escaping double-brace form, never the triple one: the username is somebody's typing.
+-->
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Roboto; src: url(Roboto-Regular.ttf); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; }
+  body {
+    font-family: Roboto, sans-serif;
+    color: #fff8ef;
+    background: linear-gradient(160deg, #ff6b35 0%, #e8336d 45%, #5b2a86 100%);
+    padding: 120px 96px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+  .blob { position: absolute; border-radius: 50%; opacity: .18; background: #fff; }
+  .b1 { width: 720px; height: 720px; right: -260px; top: -200px; }
+  .b2 { width: 520px; height: 520px; left: -220px; bottom: 260px; }
+  .brand { font-size: 44px; letter-spacing: 6px; text-transform: uppercase; opacity: .9; }
+  .year { font-size: 260px; font-weight: bold; line-height: 1; margin-top: 24px; letter-spacing: -8px; }
+  .user { font-size: 52px; margin-top: 24px; opacity: .95; }
+  .persona { margin-top: 72px; background: rgba(255,255,255,.16); border-radius: 40px; padding: 40px 48px; }
+  .persona .label { font-size: 32px; text-transform: uppercase; letter-spacing: 4px; opacity: .8; }
+  .persona .name { font-size: 76px; font-weight: bold; margin-top: 12px; line-height: 1.1; }
+  .stats { margin-top: 64px; display: grid; grid-template-columns: 1fr 1fr; gap: 56px 48px; }
+  .stat .value { font-size: 120px; font-weight: bold; line-height: 1; letter-spacing: -3px;
+                 white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat .value.text { font-size: 64px; line-height: 1.15; letter-spacing: 0; white-space: normal;
+                      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .stat .label { font-size: 34px; margin-top: 14px; opacity: .85; }
+  .footer { margin-top: auto; font-size: 38px; opacity: .85; }
+</style>
+</head>
+<body>
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="brand">Cook&amp;co Wrapped</div>
+  <div class="year">{{year}}</div>
+  <div class="user">@{{username}}</div>
+  {{#persona}}
+  <div class="persona">
+    <div class="label">{{personaLabel}}</div>
+    <div class="name">{{persona}}</div>
+  </div>
+  {{/persona}}
+  <div class="stats">
+    {{#stats}}
+    <div class="stat">
+      <div class="value{{#text}} text{{/text}}">{{value}}</div>
+      <div class="label">{{label}}</div>
+    </div>
+    {{/stats}}
+  </div>
+  <div class="footer">cooknco.eu</div>
+</body>
+</html>

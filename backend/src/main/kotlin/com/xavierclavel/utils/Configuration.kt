@@ -31,7 +31,22 @@ data class Configuration(
 
     /** Defaulted whole, and off by default, for the reason [push] is. See [Ai]. */
     val ai: Ai = Ai(),
+
+    /** Defaulted whole, for the reason [pdf] is. See [Wrapped]. */
+    val wrapped: Wrapped = Wrapped(),
 ) {
+    /**
+     * When Cooknco Wrapped is served (`WrappedService.editionYear`).
+     *
+     * A year's edition opens on [opensOn] of that year and stays open until [closesOn] of the
+     * next — so by default from 1 December to 31 January. `MM-dd`, read as a `MonthDay`.
+     * An ADMIN gets the current year's edition whatever the date, to look at it before it opens.
+     */
+    data class Wrapped(
+        val opensOn: String = "12-01",
+        val closesOn: String = "01-31",
+    )
+
     /**
      * The model provider behind the AI features — today the premium recipe scan, which reads a
      * picture of a recipe into the editor — and the bounds they share.

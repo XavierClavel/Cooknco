@@ -35,6 +35,7 @@ import com.xavierclavel.services.RecipePhotoReader
 import com.xavierclavel.services.RecipeIngredientService
 import com.xavierclavel.services.RecipeNotesService
 import com.xavierclavel.services.MealPlanService
+import com.xavierclavel.services.WrappedService
 import com.xavierclavel.services.RecipeService
 import com.xavierclavel.services.RecipeStepService
 import com.xavierclavel.services.SitemapService
@@ -132,6 +133,7 @@ abstract class ApplicationTest: KoinTest {
                 single { FollowService() }
                 single { RecipeNotesService() }
                 single { MealPlanService() }
+                single { WrappedService() }
                 single { ModerationService() }
                 single { AdminService() }
                 single { StorageService() }
