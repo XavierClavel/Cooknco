@@ -80,6 +80,8 @@ data class WrappedCooked(
     /** `yyyy-MM-dd`: the first dish planned this year. */
     val since: String,
     val mostCooked: WrappedDish? = null,
+    /** Most cooked first, five at most; empty when there are too few to rank. */
+    val topDishes: List<WrappedDish> = emptyList(),
 )
 
 @Serializable

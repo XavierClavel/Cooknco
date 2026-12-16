@@ -6,6 +6,7 @@ import com.xavierclavel.cooknco.navigation.WebRoutes
 import com.xavierclavel.cooknco.network.ApiClient
 import com.xavierclavel.cooknco.network.dto.WrappedCommunity
 import com.xavierclavel.cooknco.network.dto.WrappedCooked
+import com.xavierclavel.cooknco.network.dto.WrappedDish
 import com.xavierclavel.cooknco.network.dto.WrappedInfo
 import com.xavierclavel.cooknco.network.dto.WrappedRecipes
 import kotlin.test.Test
@@ -61,6 +62,17 @@ class WrappedViewModelTest {
         assertTrue(WrappedCard.COOKED in wrappedCards(year(isPremium = true).copy(cooked = cooked)))
         val premiumNoPlan = wrappedCards(year(isPremium = true).copy(recipes = WrappedRecipes(1, byMonth = List(12) { 0 })))
         assertTrue(WrappedCard.COOKED !in premiumNoPlan && WrappedCard.COOKED_LOCKED !in premiumNoPlan)
+    }
+
+    @Test
+    fun `the top dishes follow what was cooked, only when there is a ranking`() {
+        val cooked = WrappedCooked(dishes = 9, servings = 20, mealsOut = 1, longestStreakDays = 3, since = "2026-10-12")
+        val ranked = cooked.copy(topDishes = listOf(WrappedDish("Stew", times = 4), WrappedDish("Pasta", times = 3), WrappedDish("Soup", times = 2)))
+        assertTrue(WrappedCard.TOP_DISHES !in wrappedCards(year(isPremium = true).copy(cooked = cooked)))
+        assertEquals(
+            listOf(WrappedCard.INTRO, WrappedCard.COOKED, WrappedCard.TOP_DISHES, WrappedCard.SUMMARY),
+            wrappedCards(year(isPremium = true).copy(cooked = ranked)),
+        )
     }
 
     @Test

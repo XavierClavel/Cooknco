@@ -329,12 +329,13 @@ class WrappedService : KoinComponent {
         if (cooked.size < MIN_DISHES) return null
 
         // The same recipe twice is one dish cooked twice; words are matched as a cook types them
-        val mostCooked = cooked
+        val ranked = cooked
             .groupBy { it.recipe?.id?.let { id -> "recipe:$id" } ?: "words:${it.title.trim().lowercase()}" }
             .values
             .filter { it.size >= MIN_TIMES_COOKED }
-            .maxWithOrNull(compareBy({ it.size }, { group -> group.maxOf { it.date } }))
-            ?.let { group ->
+            .sortedWith(compareByDescending<List<MealPlanEntry>> { it.size }.thenByDescending { group -> group.maxOf { it.date } })
+            .take(TOP_DISHES)
+            .map { group ->
                 val newest = group.maxBy { it.date }
                 val recipe = newest.recipe?.id?.let { readable[it] }
                 WrappedDish(
@@ -351,7 +352,8 @@ class WrappedService : KoinComponent {
             mealsOut = plan.count { !it.hasCooked },
             longestStreakDays = longestStreak(cooked.map { it.date }),
             since = plan.minOf { it.date }.toString(),
-            mostCooked = mostCooked,
+            mostCooked = ranked.firstOrNull(),
+            topDishes = if (ranked.size < MIN_TOP_DISHES) emptyList() else ranked,
         )
     }
 
@@ -405,6 +407,9 @@ class WrappedService : KoinComponent {
         const val TOP_INGREDIENTS = 5
         const val MIN_COOK_INTERACTIONS = 3
         const val MIN_TIMES_COOKED = 2
+        /** Fewer repeated dishes than this is a favourite, not a ranking. */
+        const val MIN_TOP_DISHES = 3
+        const val TOP_DISHES = 5
         const val MIN_STOVE_MINUTES = 60
         const val MIN_SAVES = 3
 

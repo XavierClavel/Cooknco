@@ -703,6 +703,7 @@ object FrStrings : Strings {
     override val wrappedMealsOut = "repas à l'extérieur"
     override fun wrappedStreak(days: Int) = if (days == 1) "Plus longue série : 1 jour" else "Plus longue série : $days jours d'affilée"
     override fun wrappedMostCooked(title: String, times: Int) = "Le plus cuisiné : $title (×$times)"
+    override val wrappedTopDishesLabel = "Vos plats les plus cuisinés"
     override val wrappedCookedLockedTitle = "Ce que vous avez cuisiné"
     override val wrappedCookedLockedMessage = "Avec le planning des repas, le Wrapped de l'an prochain saura ce que vous avez cuisiné."
     override val wrappedStoveLabel = "Temps aux fourneaux"

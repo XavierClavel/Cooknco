@@ -142,11 +142,24 @@
                 <div class="wrapped-stat-label">{{ $t('wrapped_cooked_out', wrapped.cooked.mealsOut) }}</div>
               </div>
             </div>
-            <div v-if="wrapped.cooked.mostCooked" class="wrapped-text mt-4">
+            <div v-if="wrapped.cooked.mostCooked && !wrapped.cooked.topDishes?.length" class="wrapped-text mt-4">
               {{ $t('wrapped_cooked_most', wrapped.cooked.mostCooked.times) }}
               <a v-if="wrapped.cooked.mostCooked.recipe" class="wrapped-link" @click.stop="toViewRecipe(wrapped.cooked.mostCooked.recipe.id)">{{ wrapped.cooked.mostCooked.recipe.title }}</a>
               <strong v-else>{{ wrapped.cooked.mostCooked.title }}</strong>
             </div>
+          </template>
+
+          <template v-else-if="current.type === 'dishes'">
+            <div class="wrapped-kicker">{{ $t('wrapped_dishes_kicker', { date: formatDate(wrapped.cooked.since) }) }}</div>
+            <div class="wrapped-title mb-6">{{ $t('wrapped_dishes_title') }}</div>
+            <ol class="wrapped-ranking">
+              <li v-for="(dish, i) in wrapped.cooked.topDishes" :key="i" :style="{ animationDelay: `${150 * i}ms` }">
+                <span class="wrapped-rank">{{ i + 1 }}</span>
+                <a v-if="dish.recipe" class="wrapped-rank-name wrapped-link" @click.stop="toViewRecipe(dish.recipe.id)">{{ dish.title }}</a>
+                <span v-else class="wrapped-rank-name">{{ dish.title }}</span>
+                <span class="wrapped-rank-count">×{{ dish.times }}</span>
+              </li>
+            </ol>
           </template>
 
           <template v-else-if="current.type === 'locked'">
@@ -232,6 +245,7 @@
     community: 'linear-gradient(160deg, #ffb703 0%, #fb8500 100%)',
     cook: 'linear-gradient(160deg, #8338ec 0%, #3a0ca3 100%)',
     cooked: 'linear-gradient(160deg, #c73e1d 0%, #6a040f 100%)',
+    dishes: 'linear-gradient(160deg, #0b7a75 0%, #19535f 100%)',
     locked: 'linear-gradient(160deg, #2b2d42 0%, #0d1821 100%)',
     stove: 'linear-gradient(160deg, #ff5400 0%, #9e0059 100%)',
     cookbooks: 'linear-gradient(160deg, #06a77d 0%, #005f73 100%)',
@@ -266,8 +280,10 @@
     if (w.crowdFavourite) types.push('favourite')
     if (w.community) types.push('community')
     if (w.favouriteCook) types.push('cook')
-    if (w.cooked) types.push('cooked')
-    else if (!w.isPremium) types.push('locked')
+    if (w.cooked) {
+      types.push('cooked')
+      if (w.cooked.topDishes?.length) types.push('dishes')
+    } else if (!w.isPremium) types.push('locked')
     if (w.stoveMinutes) types.push('stove')
     if (w.cookbooks) types.push('cookbooks')
     types.push('summary')

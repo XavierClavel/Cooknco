@@ -34,6 +34,7 @@ enum class WrappedCard {
     COMMUNITY,
     FAVOURITE_COOK,
     COOKED,
+    TOP_DISHES,
     /** In place of [COOKED] for an account the meal plan is not open to. */
     COOKED_LOCKED,
     STOVE,
@@ -61,7 +62,10 @@ fun wrappedCards(info: WrappedInfo): List<WrappedCard> {
         if (info.community != null) add(WrappedCard.COMMUNITY)
         if (info.favouriteCook != null) add(WrappedCard.FAVOURITE_COOK)
         when {
-            info.cooked != null -> add(WrappedCard.COOKED)
+            info.cooked != null -> {
+                add(WrappedCard.COOKED)
+                if (info.cooked.topDishes.isNotEmpty()) add(WrappedCard.TOP_DISHES)
+            }
             !info.isPremium -> add(WrappedCard.COOKED_LOCKED)
         }
         if (info.stoveMinutes != null) add(WrappedCard.STOVE)
