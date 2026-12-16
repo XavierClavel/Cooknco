@@ -687,6 +687,7 @@ object EnStrings : Strings {
     override val wrappedMealsOut = "meals out"
     override fun wrappedStreak(days: Int) = if (days == 1) "Longest streak: 1 day" else "Longest streak: $days days in a row"
     override fun wrappedMostCooked(title: String, times: Int) = "Most cooked: $title (×$times)"
+    override val wrappedTopDishesLabel = "Your most cooked dishes"
     override val wrappedCookedLockedTitle = "What you cooked"
     override val wrappedCookedLockedMessage = "With the meal plan, next year's Wrapped knows what you cooked."
     override val wrappedStoveLabel = "Time at the stove"

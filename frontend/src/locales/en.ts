@@ -974,6 +974,8 @@ export default {
   wrapped_cooked_streak: "day in a row, at best | days in a row, at best",
   wrapped_cooked_out: "meal out | meals out",
   wrapped_cooked_most: "Cooked once: | Cooked {n} times:",
+  wrapped_dishes_kicker: "Since {date}",
+  wrapped_dishes_title: "Your most cooked dishes",
   wrapped_locked_title: "What did you cook?",
   wrapped_locked_text: "With the meal plan, next year's Wrapped knows what you cooked.",
   wrapped_stove_kicker: "Time at the stove",

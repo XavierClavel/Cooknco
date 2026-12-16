@@ -77,6 +77,7 @@ order is fixed; the deck is whatever survives.
 | 6 | Your community | likes received, new followers, times your recipes were saved by others | any of the three ≥ 1 |
 | 7 | Your favourite cook | author whose recipes you liked + saved most (not yourself) | ≥ 3 interactions with one author |
 | 8 | What you cooked | dishes cooked, servings fed, most-cooked recipe, longest streak of days with a cooked meal, meals out | ≥ 5 planned dishes |
+| 8b | Your most cooked dishes | top 5 by times cooked, each at least twice, ties to the latest | ≥ 3 dishes cooked twice; otherwise card 8 names the single most-cooked one |
 | 9 | Hours at the stove | Σ prep + cook time of cooked planned recipes | ≥ 1 h |
 | 10 | Your cookbooks | recipes saved, the cookbook that grew most, cookbooks joined | ≥ 3 saves |
 | 11 | Summary — the share card | 4–5 headline figures + persona | always |

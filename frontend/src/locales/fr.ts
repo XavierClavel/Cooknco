@@ -974,6 +974,8 @@ export default {
   wrapped_cooked_streak: "jour d'affilée, au mieux | jours d'affilée, au mieux",
   wrapped_cooked_out: "repas dehors | repas dehors",
   wrapped_cooked_most: "Cuisiné une fois : | Cuisiné {n} fois :",
+  wrapped_dishes_kicker: "Depuis le {date}",
+  wrapped_dishes_title: "Tes plats les plus cuisinés",
   wrapped_locked_title: "Et tu as cuisiné quoi ?",
   wrapped_locked_text: "Avec le planning des repas, le Wrapped de l'an prochain saura ce que tu as cuisiné.",
   wrapped_stove_kicker: "Aux fourneaux",

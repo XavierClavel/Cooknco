@@ -112,7 +112,10 @@ data class WrappedCooked(
      * year, so the clients say "since …" rather than "this year".
      */
     val since: String,
+    /** The first of [topDishes], on its own: what app builds older than that list read. */
     val mostCooked: WrappedDish? = null,
+    /** The dishes cooked most, most first: at most five, and empty when too few were cooked twice to rank. */
+    val topDishes: List<WrappedDish> = emptyList(),
 )
 
 /** A planned dish: its recipe while the reader can still open it, else the title it was planned under. */

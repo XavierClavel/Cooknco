@@ -13,6 +13,7 @@ export {
  * is then left out, never shown with a zero.
  */
 interface WrappedRecipe { id: number, title: string, imageVersion: number }
+interface WrappedDish { title: string, recipe?: WrappedRecipe | null, times: number }
 
 export interface WrappedInfo {
   year: number,
@@ -32,7 +33,8 @@ export interface WrappedInfo {
     mealsOut: number,
     longestStreakDays: number,
     since: string,
-    mostCooked?: { title: string, recipe?: WrappedRecipe | null, times: number } | null,
+    mostCooked?: WrappedDish | null,
+    topDishes?: WrappedDish[],
   } | null,
   stoveMinutes?: number | null,
   cookbooks?: {

@@ -258,8 +258,41 @@ class WrappedControllerTest : ApplicationTest() {
             assertEquals(day(1), cooked.since)
             assertEquals(stew, cooked.mostCooked?.recipe?.id)
             assertEquals(2, cooked.mostCooked?.times)
+            // One repeated dish is a favourite, not a ranking
+            assertTrue(cooked.topDishes.isEmpty())
             assertEquals(180, wrapped.stoveMinutes)
             assertNotNull(wrapped.persona)
+        }
+    }
+
+    @Test
+    fun `the five dishes cooked most are ranked, recipes and words alike`() = runTest {
+        inDecember()
+        userService.getEntityById(idOf(USER1)).grantPremiumForever().update()
+        runAsUser1 {
+            val stew = client.createRecipe(recipeDTO.copy(title = "Stew")).id
+            var day = LocalDate.of(year, 3, 1)
+            suspend fun cook(times: Int, recipeId: Long? = null, title: String? = null) = repeat(times) {
+                client.planMeal(MealPlanEntryDTO(date = day.toString(), slot = MealSlot.DINNER, recipeId = recipeId, title = title))
+                day = day.plusDays(1)
+            }
+            cook(3, title = "Pasta")
+            cook(5, recipeId = stew)
+            cook(2, title = "Soup")
+            cook(2, title = "Curry")
+            cook(4, title = "Salad")
+            cook(2, title = "Pizza")
+            cook(1, title = "Once")
+
+            val cooked = assertNotNull(client.wrapped().cooked)
+            // Equal counts go to the one cooked last, so it is the oldest of the three that drops out
+            assertEquals(
+                listOf("Stew" to 5, "Salad" to 4, "Pasta" to 3, "Pizza" to 2, "Curry" to 2),
+                cooked.topDishes.map { it.title to it.times },
+            )
+            assertEquals(stew, cooked.topDishes.first().recipe?.id)
+            assertNull(cooked.topDishes[1].recipe)
+            assertEquals(cooked.topDishes.first(), cooked.mostCooked)
         }
     }
 

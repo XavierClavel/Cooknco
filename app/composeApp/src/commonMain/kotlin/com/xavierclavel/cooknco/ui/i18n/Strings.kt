@@ -683,6 +683,7 @@ interface Strings {
     val wrappedMealsOut: String
     fun wrappedStreak(days: Int): String
     fun wrappedMostCooked(title: String, times: Int): String
+    val wrappedTopDishesLabel: String
     val wrappedCookedLockedTitle: String
     val wrappedCookedLockedMessage: String
     val wrappedStoveLabel: String

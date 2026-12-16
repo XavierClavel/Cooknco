@@ -53,6 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xavierclavel.cooknco.data.WrappedCard
+import com.xavierclavel.cooknco.network.dto.WrappedDish
 import com.xavierclavel.cooknco.network.dto.WrappedInfo
 import com.xavierclavel.cooknco.platform.rememberImageSharer
 import com.xavierclavel.cooknco.ui.components.CookbookImage
@@ -272,12 +273,20 @@ private fun ColumnScope.CardContent(
             if (cooked.mealsOut > 0) Stat(cooked.mealsOut, s.wrappedMealsOut)
             Spacer(Modifier.height(12.dp))
             BodyText(s.wrappedStreak(cooked.longestStreakDays))
-            cooked.mostCooked?.let { dish ->
+            // Said here only when the ranking has no card of its own to say it on
+            cooked.mostCooked?.takeIf { cooked.topDishes.isEmpty() }?.let { dish ->
                 Spacer(Modifier.height(16.dp))
                 val recipe = dish.recipe
                 if (recipe != null) RecipeRow(recipe.id, recipe.imageVersion, s.wrappedMostCooked(recipe.title, dish.times))
                 else BodyText(s.wrappedMostCooked(dish.title, dish.times))
             }
+        }
+        WrappedCard.TOP_DISHES -> {
+            val cooked = info.cooked ?: return
+            Label(s.wrappedTopDishesLabel)
+            runCatching { LocalDate.parse(cooked.since) }.getOrNull()?.let { BodyText(s.wrappedSince(it)) }
+            Spacer(Modifier.height(20.dp))
+            cooked.topDishes.forEachIndexed { index, dish -> RankedDish(index + 1, dish, s) }
         }
         WrappedCard.COOKED_LOCKED -> {
             Box(
@@ -390,6 +399,22 @@ private fun MonthBars(byMonth: List<Int>, s: Strings) {
 }
 
 @Composable
+private fun RankedDish(rank: Int, dish: WrappedDish, s: Strings) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
+        Text("$rank", color = CookncoWhite.copy(alpha = 0.6f), fontSize = 34.sp, fontWeight = FontWeight.Black, modifier = Modifier.width(40.dp))
+        Column(Modifier.weight(1f)) {
+            Text(dish.title, color = CookncoWhite, fontSize = 22.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(s.wrappedTimesUsed(dish.times), color = CookncoWhite.copy(alpha = 0.8f), fontSize = 14.sp)
+        }
+        // Words, or a recipe gone out of reach, have no picture to show
+        dish.recipe?.let { recipe ->
+            Spacer(Modifier.width(12.dp))
+            RecipeImage(recipe.id, recipe.imageVersion, null, Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)).border(2.dp, CookncoWhite, RoundedCornerShape(14.dp)))
+        }
+    }
+}
+
+@Composable
 private fun RecipeRow(recipeId: Long, version: Long, caption: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         RecipeImage(recipeId, version, null, Modifier.size(64.dp).clip(RoundedCornerShape(14.dp)).border(2.dp, CookncoWhite, RoundedCornerShape(14.dp)))
@@ -449,6 +474,7 @@ private fun colorsOf(card: WrappedCard): Pair<Color, Color> = when (card) {
     WrappedCard.COMMUNITY -> CookncoBlue to CookncoBlueDark
     WrappedCard.FAVOURITE_COOK -> CookncoGoldDark to CookncoNavy
     WrappedCard.COOKED -> CookncoGreenDark to CookncoNavy
+    WrappedCard.TOP_DISHES -> CookncoBlueDark to CookncoNavy
     WrappedCard.COOKED_LOCKED -> CookncoNavy to CookncoBlueDark
     WrappedCard.STOVE -> CookncoOrangeDark to CookncoNavy
     WrappedCard.COOKBOOKS -> CookncoGold to CookncoGoldDark
